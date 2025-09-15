@@ -2,12 +2,20 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import React, { useState, useEffect } from 'react';
 import { View, Text, Button, StyleSheet, Alert, Platform } from 'react-native';
 
-export default function App() {
-  const [hasHardware, setHasHardware] = useState(false);
-  const [isEnrolled, setIsEnrolled] = useState(false);
-  const [supportedTypes, setSupportedTypes] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isMounted, setIsMounted] = useState(true);
+interface BiometricState {
+  hasHardware: boolean;
+  isEnrolled: boolean;
+  supportedTypes: LocalAuthentication.AuthenticationType[];
+  isLoading: boolean;
+  isMounted: boolean;
+}
+
+export default function App(): React.JSX.Element {
+  const [hasHardware, setHasHardware] = useState<boolean>(false);
+  const [isEnrolled, setIsEnrolled] = useState<boolean>(false);
+  const [supportedTypes, setSupportedTypes] = useState<LocalAuthentication.AuthenticationType[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMounted, setIsMounted] = useState<boolean>(true);
 
   useEffect(() => {
     checkBiometricSupport();
@@ -26,7 +34,7 @@ export default function App() {
     };
   }, []); // checks if the device has biometric support once the app is mounted
 
-  const checkBiometricSupport = async () => {
+  const checkBiometricSupport = async (): Promise<void> => {
     try {
       console.log('Starting biometric support check...');
       const hardware = await LocalAuthentication.hasHardwareAsync();
@@ -53,7 +61,7 @@ export default function App() {
     }
   };
 
-  const authenticateWithFingerprint = async () => {
+  const authenticateWithFingerprint = async (): Promise<void> => {
     try {
       // Check if fingerprint is supported - recheck to avoid race condition
       const currentTypes = await LocalAuthentication.supportedAuthenticationTypesAsync();
@@ -81,7 +89,7 @@ export default function App() {
     }
   };
 
-  const authenticateWithFaceID = async () => {
+  const authenticateWithFaceID = async (): Promise<void> => {
     try {
       // Check if Face ID is supported - recheck to avoid race condition
       const currentTypes = await LocalAuthentication.supportedAuthenticationTypesAsync();
@@ -125,12 +133,9 @@ export default function App() {
         <Button 
           title="Authenticate with Fingerprint" 
           onPress={authenticateWithFingerprint}
-          
           disabled={!hasHardware || !isEnrolled}
           accessibilityLabel="Authenticate using fingerprint sensor"
-          accessibilityHint="Tap to authenticate using your fingerprint"
-
-/>
+        />
       </View>
       
       <View style={styles.buttonContainer}>
@@ -139,7 +144,6 @@ export default function App() {
           onPress={authenticateWithFaceID}
           disabled={!hasHardware || !isEnrolled}
           accessibilityLabel="Authenticate using Face ID camera"
-          accessibilityHint="Tap to authenticate using your face"
         />
       </View>
       
